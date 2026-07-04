@@ -1,0 +1,30 @@
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: expenseharbor-db
+    environment:
+      POSTGRES_DB: ${DB_NAME:-expenseharbor}
+      POSTGRES_USER: ${DB_USERNAME:-username}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-secret}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgres/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg-isready -U harbor_admin -d expenseharbor"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: expenseharbor-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+
+volumes:
+  pgdata:
+  redisdata:
